@@ -107,13 +107,52 @@ async function shoot(){
 }
 function finish(){
   if(mode!=='magic')return;
+  const fresh=!collected.has(ending.id);
   collected.add(ending.id);set(storeName+ending.id,'1');
-  frame.print=null;showResult(false);
+  frame.print=null;showResult(false,fresh);
 }
-function showResult(album){
+function showProgress(fresh){
+  const count=isDone(chapter),total=chapter.targets.length;
+  $('seasonCount').textContent=chapter.season+'  '+count+' / '+total;
+  $('shelf').setAttribute('aria-label',chapter.season+'已拍到'+count+'张，共'+total+'张，打开相片簿');
+  $('miniPrints').replaceChildren();
+  for(const p of chapter.targets){
+    const done=collected.has(p.id);
+    const tile=done?new Image():document.createElement('i');
+    if(done){
+      tile.src=asset(p.id+'-sm');tile.alt='';
+      if(fresh&&p===ending)tile.className='fresh';
+    }else tile.textContent='?';
+    $('miniPrints').append(tile);
+  }
+}
+function keepShooting(){
+  back();
+  const prompts=['同一个太阳，还能藏在哪儿呢？','这朵云，还能变成什么呢？','这一弯月亮，还能挂在哪儿呢？','这颗星星，还能点亮哪里呢？'];
+  hint(prompts[position()],3200);
+}
+function showResult(album,fresh=false){
   state('result');fromAlbum=album;
-  $('backText').textContent=album?'返回相片簿':'返回取景';
-  $('nextText').textContent=album?'走进'+chapter.season:position()===chapters.length-1?'翻回春天':'翻到'+chapters[position()+1].season;
+  const more=!album&&isDone(chapter)<chapter.targets.length;
+  $('shelf').hidden=album;
+  if(!album)showProgress(fresh);
+  $('backText').textContent=album?'返回相片簿':more?'回忆录':'返回取景';
+  icon('backIcon',more?'BookOpen':'ArrowLeft');
+  $('back').onclick=more?()=>toBook():back;
+  if(album){
+    icon('nextIcon','Camera');
+    $('nextText').textContent='走进'+chapter.season;
+    $('next').onclick=()=>{toBook();return enter(chapter)};
+  }else if(more){
+    icon('nextIcon','Camera');
+    $('nextText').textContent='再拍一张';
+    $('next').onclick=keepShooting;
+  }else{
+    const next=collected.size===12?albumTab:(position()+1)%chapters.length;
+    icon('nextIcon',next===albumTab?'Album':'BookOpen');
+    $('nextText').textContent=next===albumTab?'翻开相片簿':(next===0?'翻回':'翻到')+chapters[next].season;
+    $('next').onclick=()=>toBook(next);
+  }
   $('caption').textContent=ending.title;$('line').textContent=ending.line;
   $('save').href=asset(ending.id);$('save').download=ending.title+'.jpg';
   $('share').hidden=!(navigator.share&&navigator.canShare);
@@ -187,12 +226,8 @@ $('afterword').onclick=()=>{$('afterword').hidden=true};
 $('stack').onclick=() =>toBook(albumTab);
 $('home').onclick=()=>toBook();
 $('help').onclick=showHint;$('shutter').onclick=shoot;
-$('back').onclick=back;$('card').onclick=postcard;$('share').onclick=share;
+$('card').onclick=postcard;$('share').onclick=share;
 $('shelf').onclick=()=>toBook(albumTab);
-$('next').onclick=async()=>{
-  if(fromAlbum){toBook();await enter(chapter)}
-  else toBook((position()+1)%chapters.length);
-};
 document.addEventListener('keydown',e=>{
   if(busy||e.repeat)return;
   const k=e.key;

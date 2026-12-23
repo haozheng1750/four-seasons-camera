@@ -64,17 +64,18 @@
     <div id="clue" role="status"></div>
   </section>
   <section id="result">
-    <button id="back" class="corner top left glass"><i data-icon="ArrowLeft"></i><span id="backText"></span></button>
+    <button id="back" class="corner top left glass"><i id="backIcon"></i><span id="backText"></span></button>
+    <button id="shelf" class="corner top glass" title="打开相片簿">
+      <span id="seasonCount" aria-live="polite"></span>
+      <span id="miniPrints" aria-hidden="true"></span>
+    </button>
     <div class="corner top right">
       <button id="share" class="glass" title="分享或存到相册" aria-label="分享或存到相册"><i data-icon="Share2"></i></button>
       <a id="save" class="glass" download><i data-icon="Download"></i>下载原画</a>
     </div>
     <div id="words"><h2 id="caption"></h2><p id="line"></p></div>
-    <div class="corner bottom left">
-      <button id="shelf" class="glass"><i data-icon="Album"></i>相片簿</button>
-      <button id="card" class="glass" title="下载明信片" aria-label="下载明信片"><i data-icon="Image"></i></button>
-    </div>
-    <button id="next" class="corner bottom right glass"><i data-icon="BookOpen"></i><span id="nextText"></span></button>
+    <button id="card" class="corner bottom left glass" title="下载明信片" aria-label="下载明信片"><i data-icon="Image"></i><span>明信片</span></button>
+    <button id="next" class="corner bottom right glass"><i id="nextIcon"></i><span id="nextText"></span></button>
   </section>
   <span id="toast" role="status"></span>
   <div id="loading" hidden><i data-icon="Aperture"></i></div>

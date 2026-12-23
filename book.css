@@ -72,10 +72,23 @@ p,h1,h2{margin:0;font-weight:normal}
 #toast{bottom:45%}
 #clue.on,#toast.on{opacity:1}
 #result{background:linear-gradient(#0b161c47,transparent 20%,transparent 68%,#051623bd);animation:appear .58s both}
+#result #next{background:#ffdf8d;color:#462d18;border-color:#fff0c6;font-weight:650;box-shadow:0 2px 12px #4b2c224a}
+#result #next:hover{background:#ffedb7}
+#result #card{padding:0 14px}
+#result #shelf{left:50%;transform:translateX(-50%);padding:0 16px;gap:14px;background:#132e30dc;transition:opacity .35s}
+#seasonCount{font-variant-numeric:tabular-nums;color:#ffedbf}
+#miniPrints{display:flex;gap:6px;align-items:center}
+#miniPrints>*{width:calc(var(--key) * .84);aspect-ratio:1.44;transform:rotate(-5deg);border-radius:1px}
+#miniPrints>:nth-child(2){transform:rotate(4deg)}
+#miniPrints>:last-child{transform:rotate(-2deg)}
+#miniPrints img{display:block;object-fit:cover;border:2px solid #fff9e6;border-bottom-width:4px;box-shadow:0 1px 3px #0006}
+#miniPrints i{border:1px dashed #fff4d2bc;color:#fff4d2cf;font:italic 14px Georgia,serif}
+#miniPrints .fresh{animation:mount .8s .35s cubic-bezier(.17,.73,.25,1) both}
+@keyframes mount{from{opacity:0;translate:0 12px;scale:1.3;rotate:-9deg}to{opacity:1;translate:0;scale:1;rotate:0deg}}
 #words{position:absolute;bottom:5%;left:24%;width:52%;text-align:center;color:#fff9df;text-shadow:0 2px 4px #281c15,0 1px 10px #000a;transition:opacity .35s}
 #words h2{font-weight:bold;font-size:32px;line-height:1.6}
 #words p{font-size:21px}
-#stage.clean #words,#stage.clean #result .bottom{opacity:0;visibility:hidden}
+#stage.clean #words,#stage.clean #result .bottom,#stage.clean #shelf{opacity:0;visibility:hidden}
 #stage.clean #result{background:none}
 #portrait,#loading{display:grid;place-content:center;text-align:center;color:#f6e9c7;background:#163630}
 #loading{background:#0b221f59;pointer-events:all}
@@ -122,7 +135,12 @@ p,h1,h2{margin:0;font-weight:normal}
   #title{font-size:26px}#memory,#afterword{font-size:13px}
   .action>span i,#tabs button:not(:last-child) i{display:none}
   #collection,#date{font-size:13px}.action{font-size:13px}
-  #card{display:none}#tabs button{width:36px}#tabs button[aria-current="page"]{width:43px}
+  #result #card span,#result #share+ #save i{display:none}
+  #result #card{padding:0}
+  #result #shelf{gap:8px;padding:0 10px;font-size:13px}
+  #miniPrints{gap:4px}
+  #miniPrints>*{width:26px}
+  #tabs button{width:36px}#tabs button[aria-current="page"]{width:43px}
   #shutter{width:55px;height:55px}
 }
 @media(min-aspect-ratio:23/10){
