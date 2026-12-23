@@ -41,6 +41,10 @@ function washField(w,h,focus){
   }
   return dist;
 }
+function paperTexture(g,x,y,w,h){
+  const k=pics.book.width/W;
+  g.drawImage(pics.book,249*k,134*k,462*k,536*k,x,y,w,h);
+}
 function negative(){
   const live=buffer(canvas.width,canvas.height);
   live.getContext('2d').drawImage(canvas,0,0);
@@ -53,7 +57,7 @@ function negative(){
   g.shadowColor='#3218089c';g.shadowOffsetY=16;g.shadowBlur=24;
   g.fillStyle='#fff4dc';g.fillRect(78,70,1044,662);
   g.restore();
-  g.drawImage(pics.book,249,134,462,536,78,70,1044,662);
+  paperTexture(g,78,70,1044,662);
   g.fillStyle='rgba(255,251,238,.73)';g.fillRect(78,70,1044,662);
   return {live,layer,mask,rgba,m,dist,paper};
 }
@@ -106,7 +110,7 @@ function printOnDesk(t){
     ctx.drawImage(spread===1?img:wash(spread),0,0,p,q);
     if(spread<1){
       ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.32*(1-spread);
-      ctx.drawImage(pics.book,249,134,462,536,0,0,p,q);
+      paperTexture(ctx,0,0,p,q);
       ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
     }
   }

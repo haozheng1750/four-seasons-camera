@@ -1,3 +1,12 @@
+function sceneAssets(c){
+  if(c.id==='s')return seaside.assets;
+  return c.id==='a'?['a','cloud']:[c.id];
+}
+function shotAssets(p){
+  if(reduced)return [p.id];
+  const effects=chapter.id==='s'?seaside.effects[chapter.targets.indexOf(p)]:[];
+  return [p.id,'book','desk',...effects];
+}
 function resetView(){
   ending=null;fromAlbum=false;lock=null;guide=null;motion=null;drag=null;
   moves=hintLevel=0;point={x:chapter.home[0],y:chapter.home[1]};
@@ -8,12 +17,11 @@ function resetView(){
 async function enter(c,requested){
   if(busy||mode!=='book')return;
   busy=true;makeAudio();
-  const names=c.id==='s'?seaside.assets:c.id==='a'?['a','cloud']:[c.id];
-  if(!await prepare(names)){busy=false;return}
+  if(!await prepare(sceneAssets(c))){busy=false;return}
   if(tab===albumTab)fillBook(chapters.indexOf(c));
   if(c.id==='s')seaside.setup(c);
   chapter=c;resetView();state('enter');
-  if(!reduced)load('desk').catch(()=>{});
+  if(!reduced)warm(['desk','book']);
   if(c.id==='a')initCloud();
   const rect=$('picture').getBoundingClientRect();
   resize();paint(performance.now());
@@ -54,7 +62,7 @@ function move(p,glide){
     if(collected.has(lock.id))hint('已经拍过 · '+lock.title,1700);
     else hint('');
     guide=null;hintLevel=0;moves=0;
-    load(lock.id).catch(()=>{});
+    warm(shotAssets(lock));
   }else{
     if(++moves%4===0)showHint();
     else if(chapter.id==='a'&&Math.hypot(p.x-770,p.y-576)<138)hint('别让云碰到爷爷，影子就够了。');
@@ -96,7 +104,7 @@ async function shoot(){
   if(mode!=='play'||busy||drag)return;
   if(!lock){showHint();return}
   busy=true;makeAudio();
-  if(!await prepare(reduced?[lock.id]:[lock.id,'book','desk'])){busy=false;return}
+  if(!await prepare(shotAssets(lock))){busy=false;return}
   if(motion)await wait(Math.max(0,motion.duration+motion.at-performance.now()));
   ending=lock;clickSound();state('magic');started=performance.now();
   busy=false;
@@ -120,7 +128,7 @@ function showProgress(fresh){
     const done=collected.has(p.id);
     const tile=done?new Image():document.createElement('i');
     if(done){
-      tile.src=asset(p.id+'-sm');tile.alt='';
+      tile.src=pics[p.id]?.src||asset(p.id+'-sm');tile.alt='';
       if(fresh&&p===ending)tile.className='fresh';
     }else tile.textContent='?';
     $('miniPrints').append(tile);
@@ -154,7 +162,7 @@ function showResult(album,fresh=false){
     $('next').onclick=()=>toBook(next);
   }
   $('caption').textContent=ending.title;$('line').textContent=ending.line;
-  $('save').href=asset(ending.id);$('save').download=ending.title+'.jpg';
+  $('save').href=original(ending.id);$('save').download=ending.title+'.jpg';
   $('share').hidden=!(navigator.share&&navigator.canShare);
   canvas.setAttribute('aria-label',ending.title+'。'+ending.line);
   paint(performance.now());
@@ -185,7 +193,9 @@ function postcard(){
 async function share(){
   try{
     const name=ending.title+'.jpg';
-    const blob=await (await fetch(asset(ending.id))).blob();
+    const response=await fetch(original(ending.id));
+    if(!response.ok)throw new Error('Image not available');
+    const blob=await response.blob();
     const files=[new File([blob],name,{type:'image/jpeg'})];
     if(navigator.canShare({files})){await navigator.share({files});return}
   }catch(e){if(e.name==='AbortError')return}
@@ -251,4 +261,3 @@ addEventListener('resize',resize);
 document.addEventListener('visibilitychange',wake);
 soundState();screenState();resize();fillBook(tab);
 load('cloud').then(()=>{initCloud();mini()}).catch(()=>{});
-load(chapter.id==='s'?'spring-day':chapter.id).catch(()=>{});

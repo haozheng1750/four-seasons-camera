@@ -44,6 +44,8 @@ const W=1672,H=941,TAU=Math.PI*2,clamp=n=>Math.max(0,Math.min(1,n)),ease=n=>clam
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,reduced?0:ms));
 const storeName='wind.diary.v1.', cache=new Map();
 const asset=name=>''+name+(/^[sabc][123]$/.test(name)?'.jpg':'.webp');
+const original=name=>asset(name);
+const previewAsset=name=>null;
 const albumTab=chapters.length;
 const pics={},collected=new Set();
 for(const c of chapters)c.targets.forEach((p,i)=>{
@@ -56,18 +58,41 @@ let lock=null,guide=null,hintLevel=0,moves=0,drag=null,motion=null,origin=0;
 let point={x:0,y:0},frame={},timer,clueTimer;
 const isDone=c=>c.targets.filter(p=>collected.has(p.id)).length;
 const position=()=>chapters.indexOf(chapter);
-function load(name){
+// The web build can paint every frame from the opening response. Larger images
+// may replace a preview, but never hold up the shutter or a page turn.
+const upgrading=new Map();
+function enhance(name,priority){
+  if(upgrading.has(name))return;
+  const img=new Image();
+  upgrading.set(name,img);
+  img.fetchPriority=priority;
+  img.decoding='async';
+  img.onerror=()=>upgrading.delete(name);
+  img.onload=()=>{
+    pics[name]=img;
+    if(mode==='result'&&ending.id===name)paint(performance.now());
+    else if(reduced&&mode==='play')wake();
+  };
+  img.src=asset(name);
+}
+function load(name,priority='auto'){
+  const preview=previewAsset(name);
   if(!cache.has(name))cache.set(name,new Promise((resolve,reject)=>{
     const img=new Image();
+    img.fetchPriority=priority;
     img.onload=()=>{pics[name]=img;resolve(img)};
     img.onerror=()=>{cache.delete(name);reject(new Error(name))};
-    img.src=asset(name);
+    img.src=preview||asset(name);
   }));
+  if(preview&&!upgrading.has(name))cache.get(name).then(()=>enhance(name,priority),()=>{});
   return cache.get(name);
+}
+function warm(names){
+  for(const name of names)load(name,'low').catch(()=>{});
 }
 async function prepare(names){
   const spinner=setTimeout(()=>$('loading').hidden=false,400);
-  try{await Promise.all(names.map(load));return true}
+  try{await Promise.all(names.map(name=>load(name,'high')));return true}
   catch{toast('画还没晾干，请再试一次。');return false}
   finally{clearTimeout(spinner);$('loading').hidden=true}
 }
@@ -93,7 +118,7 @@ function updatePrints(parent,c){
     const label=done?p.title:c.title+' · 未拍到的第'+(i+1)+'张';
     button.title=label;button.setAttribute('aria-label',label);
     if(done){
-      const img=new Image();img.src=asset(p.id+'-sm');img.alt=p.title;button.append(img);
+      const img=new Image();img.src=pics[p.id]?.src||asset(p.id+'-sm');img.alt=p.title;button.append(img);
     }else{
       const empty=document.createElement('i');icon(empty,'Aperture');button.append(empty);
     }
@@ -128,6 +153,7 @@ function fillBook(n){
   $('preview').src=asset(chapter.id+'-sm');$('preview').alt=chapter.title;
   updatePrints($('prints'),chapter);
   mini();
+  warm(sceneAssets(chapter));
 }
 function mini(){
   const tiny=$('tiny'),g=tiny.getContext('2d');

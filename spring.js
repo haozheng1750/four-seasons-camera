@@ -5,7 +5,8 @@ const W=1672,H=941,ratio=1;
 const still=reduced,art={};
 let frame,targets,lock=-1,hint=-1,ending=-1,started=0,viewing=true,settle=null,sun={};
 const plates=['s1','s2','s3'];
-const keys=['day','night','girl','orange','skiff','run'];
+const keys=['day','girl','skiff'];
+const effects=[['spring-night','spring-orange'],['spring-night'],['spring-run']];
 const PI = Math.PI, TAU = PI*2;
 const foreshorten=.53;
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
@@ -16,8 +17,8 @@ const rand=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
 const dust=Array.from({length:145},()=>[rand(),rand(),rand(),rand()]);
 
 
-function setup(c){
-  if(art.cool)return;
+function refresh(){
+  if(art.girl===pics['spring-girl']&&art.day===pics['spring-day']&&art.skiff===pics['spring-skiff'])return;
   for(const key of keys)art[key]=pics['spring-'+key];
   const cool=art.cool=document.createElement('canvas');
   cool.width=art.girl.width;cool.height=art.girl.height;
@@ -30,6 +31,9 @@ function setup(c){
   boatCel.width=art.skiff.width;boatCel.height=art.skiff.height;
   const b=boatCel.getContext('2d');b.drawImage(art.skiff,0,0);
   b.globalCompositeOperation='source-atop';b.fillStyle='#121c54b0';b.fillRect(0,0,boatCel.width,boatCel.height);
+}
+function setup(c){
+  refresh();
   const s=Math.min(H*.745,W*.615);
   const left=clamp(.36*W-.89*s,-.155*W,.073*W);
   const top=H-.978*s;
@@ -386,10 +390,14 @@ function paint(now) {
 
 
 function render(now,p,locked,shot,at){
+  refresh();
   lock=locked;sun=p;ending=shot?lock:-1;started=at;
-  if(shot)art[plates[ending]]=pics[plates[ending]];
+  if(shot){
+    art[plates[ending]]=pics[plates[ending]];
+    art.night=pics['spring-night'];art.orange=pics['spring-orange'];art.run=pics['spring-run'];
+  }
   paint(now);
   return canvas;
 }
-return {setup,render,assets:keys.map(key=>'spring-'+key),cue:index=>cutAt[index]};
+return {setup,render,assets:keys.map(key=>'spring-'+key),effects,cue:index=>cutAt[index]};
 })();
