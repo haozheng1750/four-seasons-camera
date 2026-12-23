@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#17382f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>拍到就是真的 · 和爷爷的四季</title>
+<link rel="icon" href="cloud.webp">
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+<main id="stage" data-mode="book">
+  <canvas id="world" tabindex="0" aria-label="取景框"></canvas>
+  <section id="desk" aria-label="拍到就是真的">
+    <div id="binding">
+      <img class="paper" src="book.webp" alt="">
+      <div id="spread">
+        <section id="letter" class="page">
+          <div class="letterhead"><i data-icon="Camera"></i>拍到就是真的<b></b></div>
+          <div class="chapter">
+            <div id="date"></div>
+            <h1 id="title"></h1>
+            <p id="memory"></p>
+          </div>
+          <div class="film">
+            <button id="collection"><i data-icon="Images"></i>我的相片 <span id="count"></span></button>
+            <div id="prints"></div>
+          </div>
+        </section>
+        <section id="right" class="page">
+          <button id="enter">
+            <span id="picture"><img id="preview" alt=""><canvas id="tiny" width="880" height="495"></canvas></span>
+            <span class="action"><span><i data-icon="MapPin"></i><span id="place"></span></span><strong><i data-icon="Play"></i><span id="open"></span></strong></span>
+          </button>
+        </section>
+      </div>
+      <div id="album" hidden>
+        <div class="page"><h2><i data-icon="Album"></i>相片簿 <small id="total"></small></h2><div id="row0"></div><div id="row1"></div></div>
+        <div class="page"><div id="row2"></div><div id="row3"></div><button class="stamp" id="returnPage">回到日记</button></div>
+        <p id="afterword" hidden></p>
+      </div>
+      <div id="leaf"></div>
+      <nav id="tabs" aria-label="季节书签">
+        <button aria-label="春天" style="--tint:#af5466"><i data-icon="Flower2"></i>春</button>
+        <button aria-label="夏天" style="--tint:#267460"><i data-icon="Sun"></i>夏</button>
+        <button aria-label="秋天" style="--tint:#b24e2e"><i data-icon="Leaf"></i>秋</button>
+        <button aria-label="冬天" style="--tint:#3a6082"><i data-icon="Snowflake"></i>冬</button>
+        <button aria-label="相片簿" style="--tint:#734334"><i data-icon="Album"></i></button>
+      </nav>
+    </div>
+  </section>
+  <div id="tools" class="corner top right">
+    <button id="sound" class="glass"></button>
+    <button id="expand" class="glass"></button>
+  </div>
+  <section id="finder">
+    <button id="home" class="corner top left glass"><i data-icon="BookOpen"></i>回忆录</button>
+    <button id="stack" class="corner bottom left glass"><i data-icon="Images"></i><span id="found"></span></button>
+    <div class="corner bottom right">
+      <button id="help" class="glass" aria-label="一点提示" title="一点提示"><i data-icon="Lightbulb"></i></button>
+      <button id="shutter" aria-label="拍照" title="拍照"><i data-icon="Camera"></i></button>
+    </div>
+    <div id="clue" role="status"></div>
+  </section>
+  <section id="result">
+    <button id="back" class="corner top left glass"><i data-icon="ArrowLeft"></i><span id="backText"></span></button>
+    <div class="corner top right">
+      <button id="share" class="glass" title="分享或存到相册" aria-label="分享或存到相册"><i data-icon="Share2"></i></button>
+      <a id="save" class="glass" download><i data-icon="Download"></i>下载原画</a>
+    </div>
+    <div id="words"><h2 id="caption"></h2><p id="line"></p></div>
+    <div class="corner bottom left">
+      <button id="shelf" class="glass"><i data-icon="Album"></i>相片簿</button>
+      <button id="card" class="glass" title="下载明信片" aria-label="下载明信片"><i data-icon="Image"></i></button>
+    </div>
+    <button id="next" class="corner bottom right glass"><i data-icon="BookOpen"></i><span id="nextText"></span></button>
+  </section>
+  <span id="toast" role="status"></span>
+  <div id="loading" hidden><i data-icon="Aperture"></i></div>
+</main>
+<aside id="portrait"><i data-icon="Smartphone"></i><h2>拍到就是真的</h2><p>请横过手机，翻开回忆录</p></aside>
+<script src="camera.js"></script>
+<script src="diary.js"></script>
+<script src="paint.js"></script>
+<script src="spring.js"></script>
+<script src="print.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
