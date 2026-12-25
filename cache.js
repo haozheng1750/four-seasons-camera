@@ -1,7 +1,7 @@
 // Only this game's shell and content-addressed play assets belong in the cache.
 const root=self.registration.scope;
 const bucket='four-seasons:'+root;
-const asset=/^m-[a-z0-9-]+-[0-9a-f]{10}\.webp$/;
+const asset=/^hd-(?:[sabc]|[efghj][0-3])-[0-9a-f]{10}\.bin$/;
 
 self.addEventListener('install',event=>{
   event.waitUntil(self.skipWaiting());
@@ -14,7 +14,7 @@ self.addEventListener('fetch',event=>{
   if(req.method!=='GET'||req.cache==='only-if-cached'||!req.url.startsWith(root))return;
   const file=req.url.slice(root.length);
   const home=req.mode==='navigate'&&(file===''||file==='index.html');
-  if(!home&&!asset.test(file)&&!/^roll-[efghj][0-3]-[0-9a-f]{10}\.json$/.test(file))return;
+  if(!home&&!asset.test(file))return;
   const key=home?root:req.url;
   const cache=caches.open(bucket);
   const saved=cache.then(c=>c.match(key)).catch(()=>null);
