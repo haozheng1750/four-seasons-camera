@@ -14,7 +14,7 @@ self.addEventListener('fetch',event=>{
   if(req.method!=='GET'||req.cache==='only-if-cached'||!req.url.startsWith(root))return;
   const file=req.url.slice(root.length);
   const home=req.mode==='navigate'&&(file===''||file==='index.html');
-  if(!home&&!asset.test(file))return;
+  if(!home&&!asset.test(file)&&!/^roll-[efghj][0-3]-[0-9a-f]{10}\.json$/.test(file))return;
   const key=home?root:req.url;
   const cache=caches.open(bucket);
   const saved=cache.then(c=>c.match(key)).catch(()=>null);
